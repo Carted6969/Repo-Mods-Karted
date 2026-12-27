@@ -2,10 +2,11 @@ package com.carted.dcis;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 
 public class DcisHudRenderer {
-    public static void render(GuiGraphics g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
 
@@ -29,7 +30,7 @@ public class DcisHudRenderer {
             float pulse = (float) (0.5 + 0.5 * Math.sin(now / 140.0));
             int alpha = ((int) (pulse * 110)) << 24;
             g.fill(0, 0, sw, sh, alpha | 0x00CC0000);
-            g.drawCenteredString(mc.font, "BREACH ALERT", sw / 2, 26, 0xFFFF4444);
+            g.centeredText(mc.font, "BREACH ALERT", sw / 2, 26, 0xFFFF4444);
         }
 
         if (st.isActive(st.panicUntil)) {
@@ -52,13 +53,13 @@ public class DcisHudRenderer {
             g.fill(0, 0, sw, sh, 0xCC020810);
             int ring = (int) ((now / 12) % Math.max(60, sw / 2));
             g.fill(sw / 2 - ring, sh / 2 - 1, sw / 2 + ring, sh / 2 + 1, 0xAA00FFAA);
-            g.drawCenteredString(mc.font, "[SONAR ACTIVE]", sw / 2, sh - 46, 0xFF00FFAA);
+            g.centeredText(mc.font, "[SONAR ACTIVE]", sw / 2, sh - 46, 0xFF00FFAA);
         }
 
         if (st.isActive(st.fakeKickUntil)) {
             g.fill(0, 0, sw, sh, 0xF0141414);
-            g.drawCenteredString(mc.font, "Disconnected", sw / 2, sh / 2 - 16, 0xFFFFFFFF);
-            g.drawCenteredString(mc.font, st.fakeKickReason, sw / 2, sh / 2 + 2, 0xFFAAAAAA);
+            g.centeredText(mc.font, "Disconnected", sw / 2, sh / 2 - 16, 0xFFFFFFFF);
+            g.centeredText(mc.font, st.fakeKickReason, sw / 2, sh / 2 + 2, 0xFFAAAAAA);
             return;
         }
 
@@ -76,14 +77,14 @@ public class DcisHudRenderer {
             int bx = (sw - bw) / 2;
             g.fill(bx - 2, 8, bx + bw + 2, 24, 0xAA000000);
             g.fill(bx, 18, bx + (int) (bw * frac), 22, 0xFFFF3344);
-            g.drawCenteredString(mc.font, st.voteBarLabel, sw / 2, 9, 0xFFFFFFFF);
+            g.centeredText(mc.font, st.voteBarLabel, sw / 2, 9, 0xFFFFFFFF);
         }
 
         if (cfg.isEnabled("bossbar_chat") && st.isActive(st.bossbarUntil) && !st.bossbarText.isBlank()) {
             int tw = mc.font.width(st.bossbarText) + 14;
             int bx = (sw - tw) / 2;
             g.fill(bx, 28, bx + tw, 42, 0xAA111827);
-            g.drawCenteredString(mc.font, st.bossbarText, sw / 2, 31, 0xFF93C5FD);
+            g.centeredText(mc.font, st.bossbarText, sw / 2, 31, 0xFF93C5FD);
         }
 
         int yLeft = 8;
@@ -129,7 +130,7 @@ public class DcisHudRenderer {
         }
 
         if (cfg.isEnabled("typing_indicator") && st.isActive(st.typingUntil) && !st.typingUser.isBlank()) {
-            g.drawCenteredString(mc.font, st.typingUser + " is typing...", sw / 2, sh - 54, 0xFFCBD5E1);
+            g.centeredText(mc.font, st.typingUser + " is typing...", sw / 2, sh - 54, 0xFFCBD5E1);
         }
 
         DcisMediaManager.HudImage hi = DcisClientMod.media.activeHudImage;
@@ -146,14 +147,14 @@ public class DcisHudRenderer {
                 int iy = "chaos_popup".equals(hi.mode) ? (sh - dh) / 2 : 10;
 
                 g.fill(ix - 2, iy - 2, ix + dw + 2, iy + dh + 2, 0xAA000000);
-                g.blit(hi.texId, ix, iy, 0, 0, dw, dh, dw, dh);
+                g.blit(RenderPipelines.GUI_TEXTURED, hi.texId, ix, iy, 0.0f, 0.0f, dw, dh, dw, dh);
             }
         }
     }
 
-    private static void drawPill(GuiGraphics g, Minecraft mc, String text, int x, int y, int color) {
+    private static void drawPill(GuiGraphicsExtractor g, Minecraft mc, String text, int x, int y, int color) {
         int w = mc.font.width(text) + 8;
         g.fill(x - 2, y - 1, x + w, y + 10, 0x99000000);
-        g.drawString(mc.font, text, x + 2, y + 1, color, true);
+        g.text(mc.font, text, x + 2, y + 1, color, true);
     }
 }

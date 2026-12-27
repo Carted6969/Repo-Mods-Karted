@@ -182,14 +182,14 @@ public class DcisSocketClient {
                         st.bossbarText = line;
                         st.bossbarUntil = System.currentTimeMillis() + 5000;
                     } else if (mc.player != null) {
-                        mc.player.displayClientMessage(Component.literal(line), false);
+                        mc.player.sendSystemMessage(Component.literal(line));
                     }
 
                     if (mention && mc.player != null) {
                         mc.player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.2f);
                     }
                     if (cfg.isEnabled("tts")) {
-                        mc.getNarrator().sayNow(author + " says " + text);
+                        mc.getNarrator().saySystemNow(Component.literal(author + " says " + text));
                     }
                 }
 
@@ -271,9 +271,8 @@ public class DcisSocketClient {
 
                 case "reaction" -> {
                     if (!cfg.isEnabled("reaction_toast") || mc.player == null) return;
-                    mc.player.displayClientMessage(
-                        Component.literal(cfg.prefix + " " + str(msg, "user") + " reacted :" + str(msg, "emoji") + ":"),
-                        true
+                    mc.player.sendOverlayMessage(
+                        Component.literal(cfg.prefix + " " + str(msg, "user") + " reacted :" + str(msg, "emoji") + ":")
                     );
                 }
 
@@ -475,89 +474,4 @@ public class DcisSocketClient {
                     st.savedHideGui = mc.options.hideGui;
                     st.hidGuiForChaos = true;
                 }
-                mc.options.hideGui = true;
-                st.vanishHudUntil = now + 10000;
-            }
-            case "toast" -> mc.getToastManager().addToast(SystemToast.multiline(
-                mc, SystemToast.SystemToastId.NARRATOR_TOGGLE,
-                Component.literal(str(msg, "title")),
-                Component.literal(str(msg, "desc"))
-            ));
-            case "fakemsg" -> mc.player.displayClientMessage(Component.literal(str(msg, "value")), false);
-            case "fakekick" -> {
-                st.fakeKickReason = str(msg, "value").isBlank() ? "Connection Lost: Timed out" : str(msg, "value");
-                st.fakeKickUntil = now + 2200;
-            }
-            case "crack" -> {
-                mc.player.playSound(SoundEvents.ITEM_BREAK.value(), 1.3f, 1.0f);
-                for (int i = 0; i < 12; i++) {
-                    mc.level.addParticle(ParticleTypes.CRIT, mc.player.getX(), mc.player.getEyeY(), mc.player.getZ(),
-                        (Math.random() - 0.5) * 0.4, 0.2, (Math.random() - 0.5) * 0.4);
-                }
-            }
-            case "ghost" -> {
-                var look = mc.player.getLookAngle();
-                double gx = mc.player.getX() + look.x * 2.5;
-                double gy = mc.player.getY() + 1.0;
-                double gz = mc.player.getZ() + look.z * 2.5;
-                for (int i = 0; i < 20; i++) {
-                    mc.level.addParticle(ParticleTypes.LARGE_SMOKE, gx, gy, gz,
-                        (Math.random() - 0.5) * 0.2, 0.1, (Math.random() - 0.5) * 0.2);
-                }
-                mc.player.playSound(SoundEvents.ENDERMAN_SCREAM, 1.2f, 0.9f);
-            }
-            case "redact" -> st.redactUntil = now + 20000;
-            case "blizzard" -> st.blizzardUntil = now + 12000;
-            case "sky" -> st.skyOverride = str(msg, "value");
-            case "handscale" -> {
-                st.handScaleMode = str(msg, "value").isBlank() ? "big" : str(msg, "value");
-                st.handScaleUntil = now + 10000;
-            }
-            case "breach" -> {
-                st.breachUntil = now + 10000;
-                mc.player.playSound(SoundEvents.BELL_RESONATE, 1.2f, 0.8f);
-                mc.player.displayClientMessage(Component.literal("[SYSTEM] CONTAINMENT BREACH DETECTED"), false);
-            }
-            case "blackout" -> {
-                st.blackoutUntil = now + 8000;
-                mc.player.playSound(SoundEvents.BEACON_DEACTIVATE, 1.3f, 0.6f);
-            }
-            case "macro_boom" -> {
-                mc.player.playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.0f, 0.9f);
-                mc.level.addParticle(ParticleTypes.EXPLOSION, mc.player.getX(), mc.player.getY() + 1, mc.player.getZ(), 0, 0, 0);
-            }
-            case "vote_bar" -> {
-                int secs = msg.has("seconds") ? msg.get("seconds").getAsInt() : 15;
-                st.voteBarDurationMs = secs * 1000L;
-                st.voteBarUntil = now + st.voteBarDurationMs;
-                st.voteBarLabel = str(msg, "label");
-            }
-        }
-    }
-
-    private void playNamedSfx(Minecraft mc, String name) {
-        SoundEvent ev = switch (name.toLowerCase()) {
-            case "alarm" -> SoundEvents.BELL_RESONATE;
-            case "thunder" -> SoundEvents.LIGHTNING_BOLT_THUNDER;
-            case "cave" -> SoundEvents.AMBIENT_CAVE.value();
-            case "warden" -> SoundEvents.WARDEN_HEARTBEAT;
-            case "beacon" -> SoundEvents.BEACON_ACTIVATE;
-            case "portal" -> SoundEvents.PORTAL_TRAVEL;
-            case "ping" -> SoundEvents.EXPERIENCE_ORB_PICKUP;
-            default -> SoundEvents.BELL_BLOCK;
-        };
-        mc.player.playSound(ev, 1.1f, 1.0f);
-    }
-
-    private String redactText(String text) {
-        String[] words = text.split(" ");
-        for (int i = 0; i < words.length; i++) {
-            if (i % 2 == 1) words[i] = "[REDACTED]";
-        }
-        return String.join(" ", words);
-    }
-
-    private String str(JsonObject obj, String key) {
-        return obj.has(key) && !obj.get(key).isJsonNull() ? obj.get(key).getAsString() : "";
-    }
-}
+                mc.options.hi

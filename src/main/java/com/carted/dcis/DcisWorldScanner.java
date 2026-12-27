@@ -138,11 +138,11 @@ public class DcisWorldScanner {
     }
 
     public String currentDimension(ClientLevel level) {
-        return level.dimension().location().getPath();
+        return level.dimension().identifier().getPath();
     }
 
     public String currentBiome(ClientLevel level, BlockPos pos) {
-        return level.getBiome(pos).unwrapKey().map(k -> k.location().getPath()).orElse("unknown");
+        return level.getBiome(pos).unwrapKey().map(k -> k.identifier().getPath()).orElse("unknown");
     }
 
     public String currentServerName(Minecraft mc) {
@@ -221,7 +221,7 @@ public class DcisWorldScanner {
                 counts.merge(name, st.getCount(), Integer::sum);
             }
         }
-        List<Map.Entry<String, Integer>> sorted = new ArrayList<>(counts.entrySet());
+        List> sorted = new ArrayList<>(counts.entrySet());
         sorted.sort(Comparator.comparingInt((Map.Entry<String, Integer> e) -> e.getValue()).reversed());
 
         StringBuilder sb = new StringBuilder();
@@ -330,7 +330,7 @@ public class DcisWorldScanner {
                 }
             }
         }
-        List<Map.Entry<String, Integer>> sorted = new ArrayList<>(top.entrySet());
+        List> sorted = new ArrayList<>(top.entrySet());
         sorted.sort(Comparator.comparingInt((Map.Entry<String, Integer> e) -> e.getValue()).reversed());
         StringBuilder sb = new StringBuilder();
         sb.append("Size: `").append(w).append(" x ").append(h).append(" x ").append(d).append("` (Volume: `").append(volume).append("`)\n");
@@ -371,7 +371,7 @@ public class DcisWorldScanner {
         pkt.addProperty("players", l.players().size());
         pkt.addProperty("coords", coordsString(p));
         pkt.addProperty("biome", currentBiome(l, p.blockPosition()));
-        pkt.addProperty("time", l.getDayTime() % 24000);
+        pkt.addProperty("time", l.getGameTime() % 24000);
         DcisClientMod.socket.send(pkt);
     }
 

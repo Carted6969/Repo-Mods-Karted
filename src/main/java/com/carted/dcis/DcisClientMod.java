@@ -6,7 +6,9 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
@@ -53,7 +55,7 @@ public class DcisClientMod implements ClientModInitializer {
             DcisCommands.register(dispatcher)
         );
 
-        HudRenderCallback.EVENT.register(DcisHudRenderer::render);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.fromNamespaceAndPath("dcis-bridge", "hud"), DcisHudRenderer::render);
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             socket.connectIfNeeded();
@@ -169,7 +171,7 @@ public class DcisClientMod implements ClientModInitializer {
             media.checkSentryMotion(mc);
         }
         if (dayCycleActive && config.isEnabled("day_cycle") && tickCounter % 40 == 0) {
-            int bucket = (int) ((mc.level.getDayTime() % 24000) / 6000);
+            int bucket = (int) ((mc.level.getGameTime() % 24000) / 6000);
             if (bucket != lastDayBucket) {
                 lastDayBucket = bucket;
                 String[] names = {"Sunrise", "Noon", "Sunset", "Midnight"};
@@ -228,7 +230,7 @@ public class DcisClientMod implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             if (mc.player != null) {
-                mc.player.displayClientMessage(Component.literal(config.prefix + " " + text), false);
+                mc.player.sendSystemMessage(Component.literal(config.prefix + " " + text));
             }
         });
     }

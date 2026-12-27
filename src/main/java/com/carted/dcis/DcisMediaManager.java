@@ -9,7 +9,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import javax.sound.sampled.AudioInputStream;
@@ -28,7 +28,7 @@ import java.util.function.Consumer;
 
 public class DcisMediaManager {
     public static class HudImage {
-        public ResourceLocation texId;
+        public Identifier texId;
         public int width;
         public int height;
         public String mode;
@@ -235,7 +235,6 @@ public class DcisMediaManager {
         int w = img.getWidth();
         int h = img.getHeight();
 
-        // Local chroma-key background cutout (samples top-left corner, no external API)
         if ("chroma".equals(filter)) {
             int key = img.getPixel(2, 2);
             int kr = (key >>> 16) & 0xFF;
@@ -319,7 +318,7 @@ public class DcisMediaManager {
         mc.execute(() -> {
             try {
                 NativeImage img = NativeImage.read(new ByteArrayInputStream(bytes));
-                ResourceLocation id = ResourceLocation.fromNamespaceAndPath("dcis-bridge", "hud_img_" + (++textureCounter));
+                Identifier id = Identifier.fromNamespaceAndPath("dcis-bridge", "hud_img_" + (++textureCounter));
                 DynamicTexture dyn = new DynamicTexture(() -> id.toString(), img);
                 mc.getTextureManager().register(id, dyn);
 

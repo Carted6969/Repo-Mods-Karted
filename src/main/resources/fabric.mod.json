@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "dcis-bridge",
+  "version": "${version}",
+  "name": "DCIS Bridge",
+  "description": "Client-side Minecraft to Discord bridge with toggleable snaps, HUD tools, web lookups, and chaos triggers.",
+  "authors": [
+    "Carted"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.carted.dcis.DcisClientMod"
+    ]
+  },
+  "mixins": [
+    "dcis.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": ">=26.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
